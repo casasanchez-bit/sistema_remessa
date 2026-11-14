@@ -20,7 +20,7 @@
     background:#5C442C; color:#fff; padding:8px 14px;
     border-radius:7px 7px 0 0; font-size:13px; font-weight:700;
   }
-  .rel-prod-header .rel-cod { font-size:11px; opacity:.75; margin-left:8px; font-weight:400; }
+  .rel-prod-header .rel-cod { font-size:14px; margin-left:24px; font-weight:800; }
 
   /* ── Tabela (mesmo estilo do inventário individual) ── */
   .inv-table { width:100%; border-collapse:collapse; font-size:13px; }
@@ -29,7 +29,7 @@
     white-space:nowrap; font-size:12px; font-weight:700; letter-spacing:.3px;
     border-right:1px solid rgba(255,255,255,.25);
   }
-  .inv-table tbody tr:nth-child(even) { background:#fdf7f2; }
+  .inv-table tbody tr { background:#fff; }
   .inv-table td {
     padding:5px 8px; vertical-align:middle;
     border:1px solid #a69d94; text-align:center; font-size:13px;
@@ -71,10 +71,8 @@
       white-space:normal !important; word-break:break-word;
     }
     .inv-table td { padding:3px 4px !important; font-size:8pt !important; }
-    .inv-table tbody tr:nth-child(even) {
-      background:#fdf7f2 !important;
-      -webkit-print-color-adjust:exact; print-color-adjust:exact;
-    }
+    .rel-prod-header .rel-cod { font-size:10pt !important; }
+    .inv-table tbody tr, .inv-table td { background:#fff !important; }
     .est-thumb-rel { width:24px !important; height:24px !important; }
     .cortado-v { font-size:8pt !important; letter-spacing:1px !important; }
     .pcs-hint  { font-size:6.5pt !important; }
@@ -94,7 +92,7 @@
   <div class="rel-produto">
     <div class="rel-prod-header">
       {{ bloco.produto.descricao }}
-      <span class="rel-cod">{{ bloco.produto.codigo }}</span>
+      <span class="rel-cod">REF: {{ bloco.produto.codigo }}</span>
     </div>
     <table class="inv-table">
       <thead>
