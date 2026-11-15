@@ -209,14 +209,24 @@
 <script>
   const csrfToken = '{{ csrf_token() }}';
 
+  /* Enquanto um card está em edição, os demais ficam ocultos */
+  function outrosCards(id, mostrar) {
+    document.querySelectorAll('.cor-card').forEach(function(c) {
+      if (c.id !== 'card_' + id) c.style.display = mostrar ? '' : 'none';
+    });
+  }
   function abrirCard(id) {
     document.getElementById('form_' + id).classList.add('aberto');
     document.getElementById('btnEd_' + id).style.display = 'none';
+    outrosCards(id, false);
+    document.getElementById('card_' + id).scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function fecharCard(id) {
     document.getElementById('form_' + id).classList.remove('aberto');
     document.getElementById('btnEd_' + id).style.display = '';
     document.getElementById('ok_' + id).style.display = 'none';
+    outrosCards(id, true);
+    document.getElementById('card_' + id).scrollIntoView({ block: 'start' });
   }
 
   function adicionarX(id) {
