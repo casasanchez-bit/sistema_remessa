@@ -1,7 +1,9 @@
 import functools
 import os
+import re
 import shutil
 import sqlite3
+import unicodedata
 from datetime import date, datetime
 from pathlib import Path
 
@@ -565,6 +567,16 @@ def get_db():
         g.db.row_factory = sqlite3.Row
         g.db.execute("PRAGMA foreign_keys = ON")
     return g.db
+
+
+def ordenar_cores(itens):
+    """Ordena itens do inventário pela cor: A→Z (sem diferenciar acento/maiúscula)
+    e números em ordem numérica (Estampa 4, 5, 10 — e não 10, 4, 5)."""
+    def chave(item):
+        txt = unicodedata.normalize("NFKD", item["cor"] or "")
+        txt = "".join(c for c in txt if not unicodedata.combining(c)).casefold().strip()
+        return [(0, int(p), "") if p.isdigit() else (1, 0, p) for p in re.split(r"(\d+)", txt) if p]
+    return sorted(itens, key=chave)
 
 
 @app.teardown_appcontext
@@ -1224,10 +1236,10 @@ def mobile_inventario_produto(produto_id):
     produto = db.execute("SELECT * FROM produtos WHERE id = ?", (produto_id,)).fetchone()
     if produto is None:
         return redirect(url_for("mobile_inventario_lista"))
-    itens = db.execute(
-        "SELECT * FROM inventario_estoque WHERE produto_id=? ORDER BY cor COLLATE NOCASE",
+    itens = ordenar_cores(db.execute(
+        "SELECT * FROM inventario_estoque WHERE produto_id=?",
         (produto_id,)
-    ).fetchall()
+    ).fetchall())
     return render_template("mobile/inventario_produto.html", produto=produto, itens=itens)
 
 
@@ -1620,10 +1632,10 @@ def inventario_estoque(produto_id):
 
         return redirect(url_for("inventario_estoque", produto_id=produto_id))
 
-    itens = db.execute(
-        "SELECT * FROM inventario_estoque WHERE produto_id=? ORDER BY cor COLLATE NOCASE",
+    itens = ordenar_cores(db.execute(
+        "SELECT * FROM inventario_estoque WHERE produto_id=?",
         (produto_id,)
-    ).fetchall()
+    ).fetchall())
 
     # Labels padrão das colunas (vies='' = coluna oculta; só aparece quando override define label)
     col = {
@@ -1678,10 +1690,10 @@ def inventario_relatorio():
 
     relatorio = []
     for p in produtos:
-        itens = db.execute(
-            "SELECT * FROM inventario_estoque WHERE produto_id=? ORDER BY cor COLLATE NOCASE",
+        itens = ordenar_cores(db.execute(
+            "SELECT * FROM inventario_estoque WHERE produto_id=?",
             (p["id"],)
-        ).fetchall()
+        ).fetchall())
         col = dict(_col_defaults)
         col.update(_col_overrides.get(p["codigo"], {}))
         relatorio.append({"produto": p, "itens": itens, "col": col})

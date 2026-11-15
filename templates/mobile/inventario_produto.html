@@ -59,6 +59,15 @@
   #lb-titulo { color:#fff; font-size:16px; font-weight:700; }
   #lb-fechar { background:rgba(255,255,255,.18); border:none; color:#fff; font-size:20px; border-radius:50%; width:44px; height:44px; cursor:pointer; margin-top:4px; }
 
+  /* ── Pesquisa de cor/estampa ── */
+  .busca-cor { position:sticky; top:52px; z-index:5; background:#fff; padding:8px 0 10px; }
+  .busca-cor-box { position:relative; }
+  .busca-cor input { width:100%; padding:12px 42px 12px 14px; border:1.5px solid #d9c6b3; border-radius:10px; font-size:16px; outline:none; background:#fff; box-sizing:border-box; }
+  .busca-cor input:focus { border-color:var(--laranja); }
+  .busca-cor-limpar { position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:none; font-size:20px; color:#999; width:34px; height:34px; cursor:pointer; display:none; }
+  .busca-cor-info { font-size:12px; color:#888; margin-top:5px; padding-left:2px; }
+  .busca-vazio { text-align:center; color:#999; padding:24px 10px; display:none; }
+
   /* ── Flash ── */
   .flash-m { background:#d4edda; color:#155724; border-radius:8px; padding:10px 14px; margin-bottom:12px; font-size:14px; }
 </style>
@@ -72,8 +81,19 @@
 <div id="flashMsg" class="flash-m" style="display:none"></div>
 
 {% if itens %}
+  {% if itens|length > 1 %}
+  <div class="busca-cor" id="buscaCor">
+    <div class="busca-cor-box">
+      <input type="search" id="buscaCorInput" placeholder="🔍 Pesquisar cor ou estampa…"
+             autocomplete="off" oninput="aplicarFiltro()">
+      <button type="button" class="busca-cor-limpar" id="buscaCorLimpar" onclick="limparBusca()">✕</button>
+    </div>
+    <div class="busca-cor-info" id="buscaCorInfo">{{ itens|length }} cores</div>
+  </div>
+  <div class="busca-vazio" id="buscaVazio">Nenhuma cor ou estampa encontrada.</div>
+  {% endif %}
   {% for item in itens %}
-  <div class="cor-card" id="card_{{ item.id }}">
+  <div class="cor-card" id="card_{{ item.id }}" data-cor="{{ item.cor }}">
     <div class="cor-card-header">
       <span class="cor-nome" style="flex:1">{{ item.cor }}</span>
       <button class="btn-editar-card" id="btnEd_{{ item.id }}" onclick="abrirCard({{ item.id }})">✏️ Editar</button>
@@ -209,23 +229,74 @@
 <script>
   const csrfToken = '{{ csrf_token() }}';
 
-  /* Enquanto um card está em edição, os demais ficam ocultos */
-  function outrosCards(id, mostrar) {
-    document.querySelectorAll('.cor-card').forEach(function(c) {
-      if (c.id !== 'card_' + id) c.style.display = mostrar ? '' : 'none';
+  /* ── Pesquisa de cor/estampa ──
+     Ignora acento e maiúscula. Número digitado casa com o número exato
+     (ex.: "4" acha "Estampa 4", não "Estampa 40"). */
+  var cardEmEdicao = null;
+
+  function normalizar(s) {
+    return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+  }
+  function combina(cor, termo) {
+    var c = normalizar(cor);
+    var numsCor = c.match(/\d+/g) || [];
+    return normalizar(termo).split(/\s+/).filter(Boolean).every(function(t) {
+      if (/^\d+$/.test(t)) return numsCor.some(function(n) { return parseInt(n, 10) === parseInt(t, 10); });
+      return c.indexOf(t) !== -1;
     });
   }
+  function aplicarFiltro() {
+    var inp = document.getElementById('buscaCorInput');
+    var termo = inp ? inp.value : '';
+    var total = 0, achados = 0;
+    document.querySelectorAll('.cor-card').forEach(function(c) {
+      total++;
+      var ok = !termo.trim() || combina(c.dataset.cor, termo);
+      if (ok) achados++;
+      c.style.display = ok ? '' : 'none';
+    });
+    if (!inp) return;
+    document.getElementById('buscaCorLimpar').style.display = termo ? 'block' : 'none';
+    document.getElementById('buscaVazio').style.display = achados ? 'none' : 'block';
+    document.getElementById('buscaCorInfo').textContent =
+      termo.trim() ? achados + ' de ' + total + ' cores' : total + ' cores';
+  }
+  /* Encaixa a pesquisa logo abaixo do cabeçalho fixo, qualquer que seja a altura dele */
+  (function() {
+    var h = document.querySelector('header'), b = document.getElementById('buscaCor');
+    if (h && b) b.style.top = h.offsetHeight + 'px';
+  })();
+
+  function limparBusca() {
+    var inp = document.getElementById('buscaCorInput');
+    inp.value = '';
+    aplicarFiltro();
+    inp.focus();
+  }
+
+  /* Enquanto um card está em edição, os demais (e a pesquisa) ficam ocultos */
   function abrirCard(id) {
+    if (cardEmEdicao !== null && cardEmEdicao !== id) fecharCard(cardEmEdicao);
+    cardEmEdicao = id;
     document.getElementById('form_' + id).classList.add('aberto');
     document.getElementById('btnEd_' + id).style.display = 'none';
-    outrosCards(id, false);
+    document.querySelectorAll('.cor-card').forEach(function(c) {
+      if (c.id !== 'card_' + id) c.style.display = 'none';
+    });
+    var busca = document.getElementById('buscaCor');
+    if (busca) busca.style.display = 'none';
+    var vazio = document.getElementById('buscaVazio');
+    if (vazio) vazio.style.display = 'none';
     document.getElementById('card_' + id).scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function fecharCard(id) {
+    cardEmEdicao = null;
     document.getElementById('form_' + id).classList.remove('aberto');
     document.getElementById('btnEd_' + id).style.display = '';
     document.getElementById('ok_' + id).style.display = 'none';
-    outrosCards(id, true);
+    var busca = document.getElementById('buscaCor');
+    if (busca) busca.style.display = '';
+    aplicarFiltro();
     document.getElementById('card_' + id).scrollIntoView({ block: 'start' });
   }
 
