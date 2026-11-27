@@ -145,6 +145,7 @@
     .td-vies-view  { min-width:0 !important; width:16mm !important; }
     .td-num-view   { min-width:0 !important; width:13mm !important; }
     .td-text-view  { min-width:0 !important; width:15mm !important; }
+    .td-data-view  { min-width:0 !important; width:14mm !important; }
   }
 </style>
 
@@ -190,6 +191,7 @@
             <th>{{ col.est_tecido_pcs }}</th>
             <th>{{ col.ref_fornecedor }}</th>
             <th>{{ col.fornecedor }}</th>
+            <th>Alterado em</th>
           </tr>
         </thead>
         <tbody>
@@ -219,9 +221,12 @@
             <td class="td-num-view">{% if item.est_tecido_pcs is not none %}{{ item.est_tecido_pcs }}{% else %}<span class="td-vazio">—</span>{% endif %}</td>
             <td class="td-text-view">{{ item.ref_fornecedor or '<span class="td-vazio">—</span>'|safe }}</td>
             <td class="td-text-view">{{ item.fornecedor or '<span class="td-vazio">—</span>'|safe }}</td>
+            <td class="td-data-view" style="font-size:11px;color:#777;white-space:nowrap">
+              {% if item.data_alteracao %}{{ item.data_alteracao[8:10] }}/{{ item.data_alteracao[5:7] }}/{{ item.data_alteracao[:4] }}{% else %}<span class="td-vazio">—</span>{% endif %}
+            </td>
           </tr>
           {% else %}
-          <tr><td colspan="{{ 12 if col.vies else 11 }}" class="sem-itens">Nenhuma cor cadastrada. Clique em "Editar Inventário" para adicionar.</td></tr>
+          <tr><td colspan="{{ 13 if col.vies else 12 }}" class="sem-itens">Nenhuma cor cadastrada. Clique em "Editar Inventário" para adicionar.</td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -250,6 +255,7 @@
               <th class="td-num-ed">{{ col.est_tecido_pcs }}</th>
               <th class="td-text-ed">{{ col.ref_fornecedor }}</th>
               <th class="td-text-ed">{{ col.fornecedor }}</th>
+              <th class="td-data-view">Alterado em</th>
               <th class="td-acao"></th>
             </tr>
           </thead>
@@ -312,13 +318,16 @@
               <td class="td-text-ed">
                 <input type="text" name="fornecedor" class="inv-input" value="{{ item.fornecedor or '' }}" maxlength="60">
               </td>
+              <td class="td-data-view" style="font-size:11px;color:#777;white-space:nowrap">
+                {% if item.data_alteracao %}{{ item.data_alteracao[8:10] }}/{{ item.data_alteracao[5:7] }}/{{ item.data_alteracao[:4] }}{% else %}<span class="td-vazio">—</span>{% endif %}
+              </td>
               <td class="td-acao">
                 <button type="button" class="btn-excluir-row"
                   onclick="excluirLinha({{ item.id }})" title="Remover esta cor">✕</button>
               </td>
             </tr>
             {% else %}
-            <tr><td colspan="{{ 13 if col.vies else 12 }}" class="sem-itens">Nenhuma cor cadastrada. Adicione abaixo.</td></tr>
+            <tr><td colspan="{{ 14 if col.vies else 13 }}" class="sem-itens">Nenhuma cor cadastrada. Adicione abaixo.</td></tr>
             {% endfor %}
           </tbody>
         </table>

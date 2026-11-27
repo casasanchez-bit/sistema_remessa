@@ -223,6 +223,26 @@ def _migrar_banco():
         "ALTER TABLE inventario_estoque ADD COLUMN est_atual INTEGER",
         "ALTER TABLE inventario_estoque ADD COLUMN foto_estampa TEXT",
         "ALTER TABLE inventario_estoque ADD COLUMN vies TEXT",
+        "ALTER TABLE inventario_estoque ADD COLUMN data_alteracao TEXT",
+        """CREATE TRIGGER IF NOT EXISTS trg_inv_data_alt
+           AFTER UPDATE OF cor, vies, est_atual, est_min, est_max,
+                           costureira_1, costureira_2, cortado,
+                           est_tecido_pcs, ref_fornecedor, fornecedor
+           ON inventario_estoque
+           FOR EACH ROW
+           WHEN (OLD.cor IS NOT NEW.cor OR OLD.vies IS NOT NEW.vies OR
+                 OLD.est_atual IS NOT NEW.est_atual OR
+                 OLD.est_min IS NOT NEW.est_min OR
+                 OLD.est_max IS NOT NEW.est_max OR
+                 OLD.costureira_1 IS NOT NEW.costureira_1 OR
+                 OLD.costureira_2 IS NOT NEW.costureira_2 OR
+                 OLD.cortado IS NOT NEW.cortado OR
+                 OLD.est_tecido_pcs IS NOT NEW.est_tecido_pcs OR
+                 OLD.ref_fornecedor IS NOT NEW.ref_fornecedor OR
+                 OLD.fornecedor IS NOT NEW.fornecedor)
+           BEGIN
+               UPDATE inventario_estoque SET data_alteracao = date('now') WHERE id = NEW.id;
+           END""",
     ]
     for sql in migrações:
         try:

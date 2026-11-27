@@ -109,6 +109,7 @@
           <th>{{ bloco.col.est_tecido_pcs }}</th>
           <th>{{ bloco.col.ref_fornecedor }}</th>
           <th>{{ bloco.col.fornecedor }}</th>
+          <th>Alterado em</th>
         </tr>
       </thead>
       <tbody>
@@ -136,9 +137,12 @@
           <td class="td-num">{% if item.est_tecido_pcs is not none %}{{ item.est_tecido_pcs }}{% else %}<span class="td-vazio">—</span>{% endif %}</td>
           <td>{{ item.ref_fornecedor or '<span class="td-vazio">—</span>'|safe }}</td>
           <td>{{ item.fornecedor or '<span class="td-vazio">—</span>'|safe }}</td>
+          <td style="font-size:11px;color:#777;white-space:nowrap">
+            {% if item.data_alteracao %}{{ item.data_alteracao[8:10] }}/{{ item.data_alteracao[5:7] }}/{{ item.data_alteracao[:4] }}{% else %}<span class="td-vazio">—</span>{% endif %}
+          </td>
         </tr>
         {% else %}
-        <tr><td colspan="{{ 12 if bloco.col.vies else 11 }}" class="sem-itens">Nenhum item cadastrado.</td></tr>
+        <tr><td colspan="{{ 13 if bloco.col.vies else 12 }}" class="sem-itens">Nenhum item cadastrado.</td></tr>
         {% endfor %}
       </tbody>
     </table>
