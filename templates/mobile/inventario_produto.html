@@ -138,6 +138,10 @@
         <span class="resumo-label">Fornecedor:</span>
         <span class="resumo-val" id="rv_forn_{{ item.id }}">{% if item.fornecedor %}{{ item.fornecedor }}{% else %}<span class="sem-val">—</span>{% endif %}</span>
       </div>
+      <div class="resumo-linha">
+        <span class="resumo-label">Alterado em:</span>
+        <span class="resumo-val" id="rv_data_{{ item.id }}" style="color:#999;font-size:12px">{% if item.data_alteracao %}{{ item.data_alteracao[8:10] }}/{{ item.data_alteracao[5:7] }}/{{ item.data_alteracao[:4] }}{% else %}<span class="sem-val">—</span>{% endif %}</span>
+      </div>
     </div>
     {% if item.foto_estampa %}
       <img src="/static/estampas_donatela/{{ item.foto_estampa }}" class="est-thumb-m" alt="{{ item.cor }}"
@@ -384,6 +388,10 @@
     document.getElementById('rv_tec_'  + id).innerHTML = d.est_tecido_pcs !== null ? d.est_tecido_pcs + ' pç' : semVal();
     document.getElementById('rv_ref_'  + id).innerHTML = d.ref_fornecedor || semVal();
     document.getElementById('rv_forn_' + id).innerHTML = d.fornecedor     || semVal();
+    var hoje = new Date();
+    var dd = String(hoje.getDate()).padStart(2,'0');
+    var mm = String(hoje.getMonth()+1).padStart(2,'0');
+    document.getElementById('rv_data_' + id).textContent = dd + '/' + mm + '/' + hoje.getFullYear();
   }
 
   /* ── Lightbox ── */
