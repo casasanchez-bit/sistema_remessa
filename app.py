@@ -4,7 +4,7 @@ import re
 import shutil
 import sqlite3
 import unicodedata
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -530,6 +530,8 @@ ENDPOINTS_PUBLICOS = {"login", "logout", "primeiro_acesso", "static", "mobile_lo
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "casa-sanchez-dev-only")
+app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=30)
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 csrf = CSRFProtect(app)
 
 @app.template_filter('qty')
@@ -727,6 +729,7 @@ def login():
             flash("Usuário ou senha inválidos.", "erro")
         else:
             session.clear()
+            session.permanent = True
             session["usuario_id"] = row["id"]
             session["usuario_nome"] = row["usuario"]
             proximo = request.form.get("proximo", "")
@@ -1142,6 +1145,7 @@ def mobile_login():
             flash("Usuário ou senha inválidos.", "erro")
         else:
             session.clear()
+            session.permanent = True
             session["usuario_id"] = row["id"]
             session["usuario_nome"] = row["usuario"]
             proximo = request.form.get("proximo", "")
